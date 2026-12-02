@@ -23,6 +23,11 @@ for (const file of sharedFiles) {
   publish(join('skills/my-oc-flow', file), readFileSync(join(source, file)));
 }
 
+for (const file of ['SKILL.md', 'references/prepare.md', 'references/release.md']) {
+  const relative = join('skills/my-pr', file);
+  publish(relative, readFileSync(join(root, 'plugins/my-skills', relative)));
+}
+
 // Role instructions are shared. These are Claude Code's model aliases and effort defaults.
 const profiles = {
   survey: ['sonnet', 'medium', 'Trace existing behavior and available checks for a feature memo.'],

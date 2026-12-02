@@ -26,7 +26,7 @@ test('both marketplace entries resolve self-contained packages at the release ve
     const plugin = json(join(dir, manifest));
     assert.equal(plugin.name, entry.name);
     assert.equal(plugin.version, version);
-    assert.deepEqual(readdirSync(join(dir, 'skills')), ['my-oc-flow']);
+    assert.deepEqual(readdirSync(join(dir, 'skills')).sort(), ['my-oc-flow', 'my-pr']);
   }
   const roles = Object.keys(json(join(codexDir, 'skills/my-oc-flow/roles.json')));
   const names = roles.map(role => role.replaceAll('_', '-') + '.md').sort();
