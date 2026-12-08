@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "my-skills",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Develop a feature with independent planning or make a bounded change from acceptance criteria. Both workflows verify the implementation and review the code.",
   "extensions": {
     "com.openai": {
