@@ -22,7 +22,7 @@
   "implement": {
     "model": "gpt-6.2-sol",
     "effort": "medium",
-    "instruction": "Implement the agreed plan through its real entry points. Reuse compatible existing behaviour. Preserve data, failure handling and accessibility. Keep regression tests that protect a specific failure."
+    "instruction": "Implement the supplied acceptance criteria or agreed plan through the real entry points. Reuse compatible existing behaviour. Preserve data, failure handling and accessibility. Keep regression tests that protect a specific failure."
   },
   "verify": {
     "model": "gpt-6.1-terra",

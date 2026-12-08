@@ -6,7 +6,7 @@
     {
       "name": "my-skills",
       "source": "./plugins/my-skills-claude",
-      "description": "Develop a feature from a memo with independent design, review and replayable device checks."
+      "description": "Develop a feature with independent planning or make a bounded change from acceptance criteria. Both workflows verify the implementation and review the code."
     }
   ]
 }

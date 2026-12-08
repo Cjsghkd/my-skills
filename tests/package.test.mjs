@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { example } from '../examples/demo.mjs';
-import { saveDiff } from '../plugins/my-skills/skills/my-oc-flow/scripts/changes.mjs';
+import { saveDiff } from '../plugins/my-skills/skills/my-oc-plan/scripts/changes.mjs';
 
 test('report diff includes the new file on an unborn branch',()=>{
   const root=mkdtempSync(join(tmpdir(),'my-skills-patch-'));
@@ -21,5 +21,5 @@ test('marketplace resolves both manifests and the skill entry point',()=>{
   assert.equal(plugin.name,'my-skills');
   const portable=json(dir+'plugin.json'),codex=json(dir+'.codex-plugin/plugin.json');
   assert.equal(portable.version,codex.version);assert.equal(portable.name,codex.name);
-  assert.match(readFileSync(new URL(dir+'skills/my-oc-flow/SKILL.md',base),'utf8'),/^name: my-oc-flow$/m);
+  assert.match(readFileSync(new URL(dir+'skills/my-oc-plan/SKILL.md',base),'utf8'),/^name: my-oc-plan$/m);
 });

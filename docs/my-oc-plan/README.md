@@ -1,8 +1,8 @@
-# my-oc-flow
+# my-oc-plan
 
 [All skills](../../README.md) · **English** · [한국어](README.ko.md)
 
-Give Codex or Claude Code a feature memo. It takes the change through design, implementation, and verification, then brings the code reviews, test results, and UI evidence together in a local HTML report.
+Use plan when the implementation involves design choices, several user flows or uncertain failure cases. For a bounded change with clear criteria, use [my-oc-simple](../my-oc-simple/README.md). Give Codex or Claude Code a feature memo. It takes the change through design, implementation, and verification, then brings the code reviews, test results, and UI evidence together in a local HTML report.
 
 ```mermaid
 flowchart TD
@@ -29,7 +29,7 @@ codex plugin marketplace add Cjsghkd/my-skills
 codex plugin add my-skills@my-skills
 ```
 
-Open a new Codex chat in the project you want to change. If your client requires project roles, ask it to “Set up the my-oc-flow roles in this repository,” then start a new chat.
+Open a new Codex chat in the project you want to change. If your client requires project roles, ask it to “Set up the my-oc-plan roles in this repository,” then start a new chat.
 
 ### Claude Code
 
@@ -38,17 +38,17 @@ claude plugin marketplace add Cjsghkd/my-skills
 claude plugin install my-skills@my-skills
 ```
 
-Open a new Claude Code session in your target project and invoke `/my-skills:my-oc-flow`. The plugin includes all ten agents.
+Open a new Claude Code session in your target project and invoke `/my-skills:my-oc-plan`. The plugin includes all ten agents.
 
 ## Try it
 
 **Codex**
 
-> $my-oc-flow Restore the current draft when I close and reopen the app. The draft only needs to survive on this device.
+> $my-oc-plan Restore the current draft when I close and reopen the app. The draft only needs to survive on this device.
 
 **Claude Code**
 
-> /my-skills:my-oc-flow Restore the current draft when I close and reopen the app. The draft only needs to survive on this device.
+> /my-skills:my-oc-plan Restore the current draft when I close and reopen the app. The draft only needs to survive on this device.
 
 If the test enters `Buy groceries`, the draft must still contain `Buy groceries` after the app closes and reopens. Designers, reviewers, and the device operator all work from that criterion.
 
@@ -80,7 +80,7 @@ Plan and code reviews use the same rule. When one reviewer raises an issue, the 
 | Assess screenshots when a visual check is needed | `gpt-6.2-sol / medium` | `sonnet / medium` |
 | Resolve an explicit accept–reject split | `gpt-6.2-sol / high` | `opus / high` |
 
-[Codex roles](../../plugins/my-skills/skills/my-oc-flow/roles.json) · [Claude Code agents](../../plugins/my-skills-claude/agents)
+[Codex roles](../../plugins/my-skills/skills/my-oc-plan/roles.json) · [Claude Code agents](../../plugins/my-skills-claude/agents)
 
 ## Recording and replaying an Android check
 
@@ -92,6 +92,6 @@ A route verified in Codex can be replayed in Claude Code and vice versa. A route
 
 ## Results
 
-Open `.flow/<id>/report/index.html` to see outcomes by criterion, code changes, review findings, and the reasons for each decision. Reusable routes live in the project. Logs and screenshots for the run live under `.flow/<id>/evidence/`. Where measured, the report shows elapsed time and input, cached input, and output tokens by stage. Outstanding checks appear in an incomplete report. Resume in the original conversation so you can reach the same reviewers. Use `$my-oc-flow Resume <id>` or `/my-skills:my-oc-flow Resume <id>`. [Example report (Korean)](../../examples/greeting.html)
+Open `.flow/<id>/report/index.html` to see outcomes by criterion, code changes, review findings, and the reasons for each decision. Reusable routes live in the project. Logs and screenshots for the run live under `.flow/<id>/evidence/`. Where measured, the report shows elapsed time and input, cached input, and output tokens by stage. Outstanding checks appear in an incomplete report. Resume in the original conversation so you can reach the same reviewers. Use `$my-oc-plan Resume <id>` or `/my-skills:my-oc-plan Resume <id>`. Runs created before the mode field was introduced resume with plan. [Example plan report (Korean)](../../examples/greeting.html) · [Example simple report (Korean)](../../examples/greeting-simple.html)
 
 [MIT license](../../LICENSE)

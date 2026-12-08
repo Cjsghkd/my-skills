@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const source = join(root, 'plugins/my-skills/skills/my-oc-flow');
+const source = join(root, 'plugins/my-skills/skills/my-oc-plan');
 const target = join(root, 'plugins/my-skills-claude');
 const check = process.argv.includes('--check');
 const sharedFiles = [
@@ -20,7 +20,7 @@ function publish(relative, content) {
 }
 
 for (const file of sharedFiles) {
-  publish(join('skills/my-oc-flow', file), readFileSync(join(source, file)));
+  publish(join('skills/my-oc-plan', file), readFileSync(join(source, file)));
 }
 
 for (const file of ['SKILL.md', 'references/prepare.md', 'references/release.md']) {
@@ -34,7 +34,7 @@ const profiles = {
   criteria: ['sonnet', 'medium', 'Resolve ambiguous acceptance criteria before design.'],
   design: ['sonnet', 'high', 'Design an implementation and falsifiable checks independently.'],
   plan_review: ['sonnet', 'medium', 'Review a proposed plan against the memo before implementation.'],
-  implement: ['sonnet', 'medium', 'Apply the accepted plan or a reviewed fix to the project.'],
+  implement: ['sonnet', 'medium', 'Implement the supplied acceptance criteria, agreed plan or reviewed fix.'],
   verify: ['haiku', 'low', 'Run the build and criterion checks on the specified revision.'],
   code_review: ['sonnet', 'high', 'Review the actual diff and its callers independently.'],
   device: ['haiku', 'low', 'Replay or record the device check for an affected UI action.'],

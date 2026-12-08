@@ -1,8 +1,8 @@
-# my-oc-flow
+# my-oc-plan
 
 [전체 스킬](../../README.ko.md) · [English](README.md) · **한국어**
 
-Codex나 Claude Code에 기능 메모를 건네면 설계부터 구현과 검증까지 진행합니다. 코드 리뷰 의견, 테스트 결과, 기기에서 확인한 화면은 로컬 HTML 보고서 한 곳에서 볼 수 있습니다.
+설계 선택이 필요하거나 여러 사용자 흐름에 걸치는 변경에 사용합니다. 범위와 완료 기준이 명확한 수정에는 [my-oc-simple](../my-oc-simple/README.ko.md)을 사용할 수 있습니다. Codex나 Claude Code에 기능 메모를 건네면 설계부터 구현과 검증까지 진행합니다. 코드 리뷰 의견, 테스트 결과, 기기에서 확인한 화면은 로컬 HTML 보고서 한 곳에서 볼 수 있습니다.
 
 ```mermaid
 flowchart TD
@@ -29,7 +29,7 @@ codex plugin marketplace add Cjsghkd/my-skills
 codex plugin add my-skills@my-skills
 ```
 
-작업할 프로젝트에서 새 Codex 대화를 엽니다. 프로젝트 역할 등록이 필요한 클라이언트에서는 “이 저장소에 my-oc-flow 역할을 설정해줘”라고 요청한 뒤 새 대화를 시작하세요.
+작업할 프로젝트에서 새 Codex 대화를 엽니다. 프로젝트 역할 등록이 필요한 클라이언트에서는 “이 저장소에 my-oc-plan 역할을 설정해줘”라고 요청한 뒤 새 대화를 시작하세요.
 
 ### Claude Code
 
@@ -38,17 +38,17 @@ claude plugin marketplace add Cjsghkd/my-skills
 claude plugin install my-skills@my-skills
 ```
 
-대상 프로젝트에서 새 Claude Code 대화를 열고 `/my-skills:my-oc-flow`를 호출합니다. 역할 10개는 플러그인에 포함됩니다.
+대상 프로젝트에서 새 Claude Code 대화를 열고 `/my-skills:my-oc-plan`를 호출합니다. 역할 10개는 플러그인에 포함됩니다.
 
 ## 사용 예
 
 **Codex**
 
-> $my-oc-flow 앱을 닫았다가 다시 열면 작성하던 초안을 복원해줘. 같은 기기에서만 유지되면 돼.
+> $my-oc-plan 앱을 닫았다가 다시 열면 작성하던 초안을 복원해줘. 같은 기기에서만 유지되면 돼.
 
 **Claude Code**
 
-> /my-skills:my-oc-flow 앱을 닫았다가 다시 열면 작성하던 초안을 복원해줘. 같은 기기에서만 유지되면 돼.
+> /my-skills:my-oc-plan 앱을 닫았다가 다시 열면 작성하던 초안을 복원해줘. 같은 기기에서만 유지되면 돼.
 
 테스트에서 `장보기`라고 입력했다면 앱을 종료했다 다시 연 뒤에도 초안에 `장보기`가 있어야 합니다. 이 한 가지 기준을 설계자, 리뷰어, 기기 검증 담당이 함께 사용합니다.
 
@@ -80,7 +80,7 @@ claude plugin install my-skills@my-skills
 | 캡처로 화면 상태를 판정해야 할 때 | `gpt-6.2-sol / medium` | `sonnet / medium` |
 | 리뷰 판정이 채택·기각으로 갈릴 때 | `gpt-6.2-sol / high` | `opus / high` |
 
-[Codex 역할](../../plugins/my-skills/skills/my-oc-flow/roles.json) · [Claude Code 에이전트](../../plugins/my-skills-claude/agents)
+[Codex 역할](../../plugins/my-skills/skills/my-oc-plan/roles.json) · [Claude Code 에이전트](../../plugins/my-skills-claude/agents)
 
 ## Android 기기에서 기록하고 재생하는 방법
 
@@ -92,6 +92,6 @@ Codex에서 저장한 경로는 Claude Code에서도 재생할 수 있고 그 �
 
 ## 결과 확인
 
-`.flow/<id>/report/index.html`에서 완료 기준별 결과, 변경 내용, 리뷰 의견과 판정 근거를 확인할 수 있습니다. 재사용할 경로는 프로젝트에 두고, 이번 실행의 로그와 스크린샷은 `.flow/<id>/evidence/`에 보관합니다. 보고서에는 측정된 단계의 실행 시간과 입력·캐시 입력·출력 토큰이 표시됩니다. 미확인 항목이 남으면 불완료 보고서를 제공합니다. 기존 리뷰어에게 다시 의견을 받을 수 있도록 작업을 시작한 대화에서 `$my-oc-flow <id> 이어서 진행해줘` 또는 `/my-skills:my-oc-flow <id> 이어서 진행해줘`로 재개하세요. [예제 보고서](../../examples/greeting.html)
+`.flow/<id>/report/index.html`에서 완료 기준별 결과, 변경 내용, 리뷰 의견과 판정 근거를 확인할 수 있습니다. 재사용할 경로는 프로젝트에 두고, 이번 실행의 로그와 스크린샷은 `.flow/<id>/evidence/`에 보관합니다. 보고서에는 측정된 단계의 실행 시간과 입력·캐시 입력·출력 토큰이 표시됩니다. 미확인 항목이 남으면 불완료 보고서를 제공합니다. 기존 리뷰어에게 다시 의견을 받을 수 있도록 작업을 시작한 대화에서 `$my-oc-plan <id> 이어서 진행해줘` 또는 `/my-skills:my-oc-plan <id> 이어서 진행해줘`로 재개하세요. 모드 도입 전에 시작한 기록은 plan으로 재개됩니다. [Plan 예제 보고서](../../examples/greeting.html) · [Simple 예제 보고서](../../examples/greeting-simple.html)
 
 [MIT 라이선스](../../LICENSE)

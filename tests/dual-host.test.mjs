@@ -5,8 +5,8 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { init, status as codexStatus } from '../plugins/my-skills/skills/my-oc-flow/scripts/flow.mjs';
-import { status as claudeStatus } from '../plugins/my-skills-claude/skills/my-oc-flow/scripts/flow.mjs';
+import { init, status as codexStatus } from '../plugins/my-skills/skills/my-oc-plan/scripts/flow.mjs';
+import { status as claudeStatus } from '../plugins/my-skills-claude/skills/my-oc-plan/scripts/flow.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
@@ -26,9 +26,13 @@ test('both marketplace entries resolve self-contained packages at the release ve
     const plugin = json(join(dir, manifest));
     assert.equal(plugin.name, entry.name);
     assert.equal(plugin.version, version);
-    assert.deepEqual(readdirSync(join(dir, 'skills')).sort(), ['my-oc-flow', 'my-pr']);
+    assert.deepEqual(readdirSync(join(dir, 'skills')).sort(), ['my-oc-plan', 'my-oc-simple', 'my-pr']);
+    for (const skill of ['my-oc-plan', 'my-oc-simple']) {
+      const instructions = readFileSync(join(dir, 'skills', skill, 'SKILL.md'), 'utf8');
+      assert.ok(instructions.split('\n').includes('name: ' + skill));
+    }
   }
-  const roles = Object.keys(json(join(codexDir, 'skills/my-oc-flow/roles.json')));
+  const roles = Object.keys(json(join(codexDir, 'skills/my-oc-plan/roles.json')));
   const names = roles.map(role => role.replaceAll('_', '-') + '.md').sort();
   assert.deepEqual(readdirSync(join(claudeDir, 'agents')).sort(), names);
   execFileSync(process.execPath, [join(root, 'scripts/sync-claude.mjs'), '--check']);

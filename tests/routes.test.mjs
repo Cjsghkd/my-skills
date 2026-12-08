@@ -4,10 +4,10 @@ import * as fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { confirm, learn } from '../plugins/my-skills/skills/my-oc-flow/scripts/routes.mjs';
-import { execute } from '../plugins/my-skills/skills/my-oc-flow/scripts/android.mjs';
-import { execute as replayInClaude } from '../plugins/my-skills-claude/skills/my-oc-flow/scripts/android.mjs';
-import { snapshot } from '../plugins/my-skills/skills/my-oc-flow/scripts/flow.mjs';
+import { confirm, learn } from '../plugins/my-skills/skills/my-oc-plan/scripts/routes.mjs';
+import { execute } from '../plugins/my-skills/skills/my-oc-plan/scripts/android.mjs';
+import { execute as replayInClaude } from '../plugins/my-skills-claude/skills/my-oc-plan/scripts/android.mjs';
+import { snapshot } from '../plugins/my-skills/skills/my-oc-plan/scripts/flow.mjs';
 
 const route = {id: 'open-drafts', package: 'demo.test', steps: [
   {action: 'launch', activity: '.Main'}, {action: 'expect', text: 'Open'},

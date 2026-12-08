@@ -10,13 +10,20 @@ export function setup(root, install = false) {
     const path = join(dir, name + '.toml');
     const contents = [
       'name = ' + JSON.stringify(name),
-      'description = ' + JSON.stringify('my-oc-flow: ' + role),
+      'description = ' + JSON.stringify('my-oc: ' + role),
       'model = ' + JSON.stringify(spec.model),
       'model_reasoning_effort = ' + JSON.stringify(spec.effort),
       'developer_instructions = ' + JSON.stringify(spec.instruction),
       ''
     ].join('\n');
-    const status = existsSync(path) ? (readFileSync(path, 'utf8') === contents ? 'ready' : 'conflict') : 'missing';
+    let status = 'missing';
+    if (existsSync(path)) {
+      const installed = readFileSync(path, 'utf8');
+      const previous = contents
+        .replace('description = "my-oc:', 'description = "my-oc-flow:')
+        .replace('Implement the supplied acceptance criteria or agreed plan through the real entry points.', 'Implement the agreed plan through its real entry points.');
+      status = installed === contents || installed === previous ? 'ready' : 'conflict';
+    }
     return { role, path, contents, status };
   });
   if (install && records.some(r => r.status === 'conflict')) throw Error('Conflicting my_oc_* agent files. Inspect the setup status first.');
