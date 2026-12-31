@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { init, status as codexStatus } from '../plugins/my-skills/skills/my-oc-plan/scripts/flow.mjs';
+import { focuses } from '../plugins/my-skills/skills/my-oc-review/scripts/review.mjs';
 import { status as claudeStatus } from '../plugins/my-skills-claude/skills/my-oc-plan/scripts/flow.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -37,6 +38,27 @@ test('both marketplace entries resolve self-contained packages at the release ve
   const names = roles.map(role => role.replaceAll('_', '-') + '.md').sort();
   assert.deepEqual(readdirSync(join(claudeDir, 'agents')).sort(), names);
   execFileSync(process.execPath, [join(root, 'scripts/sync-claude.mjs'), '--check']);
+});
+
+test('a standalone review opens reviewers, refuters and an arbiter that both hosts ship', () => {
+  const skills = join(root, 'plugins/my-skills/skills');
+  const roles = json(join(skills, 'my-oc-plan/roles.json'));
+  const instructions = readFileSync(join(skills, 'my-oc-review/SKILL.md'), 'utf8');
+  for (const role of ['code_review', 'plan_review', 'refute', 'arbiter']) {
+    assert.ok(roles[role]?.model && roles[role].effort, role);
+    assert.ok(instructions.includes('`' + role + '`'), role);
+  }
+  // Every role reads one rule file, so each focus and lens the script hands out is explained there.
+  const rules = readFileSync(join(skills, 'my-oc-review/references/judging.md'), 'utf8');
+  for (const name of [...Object.values(focuses).flat(), 'reproduce', 'defense', 'both', 'arbiter', 'asked', 'spread']) {
+    assert.ok(rules.includes('`' + name + '`'), name);
+  }
+  for (const text of ['references/judging.md', 'scripts/review.mjs', 'record', 'continue', 'AskUserQuestion', 'mode <id>']) assert.ok(instructions.includes(text), text);
+  // Codex passes the whole conversation and the parent model on unless the skill asks otherwise.
+  for (const skill of ['my-oc-review', 'my-oc-simple', 'my-oc-plan']) {
+    const text = readFileSync(join(skills, skill, 'SKILL.md'), 'utf8');
+    for (const option of ['fork_turns', 'reasoning_effort', 'roles.json']) assert.ok(text.includes(option), skill + ' ' + option);
+  }
 });
 
 test('run origin is visible to both hosts and pre-0.3 runs still open', t => {

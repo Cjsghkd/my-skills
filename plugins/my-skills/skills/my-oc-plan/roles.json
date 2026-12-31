@@ -44,6 +44,11 @@
     "effort": "medium",
     "instruction": "Inspect only the ambiguous scenario and relevant captured evidence. Compare observed and expected state. Report uncertainty explicitly."
   },
+  "refute": {
+    "model": "gpt-6.2-sol",
+    "effort": "medium",
+    "instruction": "Try to break each supplied finding through the assigned lens. Accept a finding only when it survives: trace the concrete path that triggers it. Reject it when that path cannot occur, when a guard you have read already prevents it, or when the behaviour is what the memo asked for. Return unknown when the code does not settle it. Judge each finding as written, cite file and line, and add no findings of your own."
+  },
   "arbiter": {
     "model": "gpt-6.2-sol",
     "effort": "high",

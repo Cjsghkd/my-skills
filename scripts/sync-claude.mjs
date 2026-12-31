@@ -24,7 +24,7 @@ for (const file of sharedFiles) {
 }
 
 for (const relative of [
-  'skills/my-oc-review/SKILL.md',
+  'skills/my-oc-review/SKILL.md', 'skills/my-oc-review/references/judging.md', 'skills/my-oc-review/scripts/review.mjs',
   'skills/my-oc-qa/SKILL.md', 'skills/my-oc-qa/page.html', 'skills/my-oc-qa/references/device.md', 'skills/my-oc-qa/scripts/android.mjs', 'skills/my-oc-qa/scripts/qa.mjs',
   'skills/my-pr/SKILL.md', 'skills/my-pr/references/prepare.md', 'skills/my-pr/references/release.md'
 ]) {
@@ -42,6 +42,7 @@ const profiles = {
   code_review: ['sonnet', 'high', 'Review the actual diff and its callers independently.'],
   device: ['haiku', 'low', 'Replay or record the device check for an affected UI action.'],
   visual: ['sonnet', 'medium', 'Assess a specific visual criterion using captured evidence.'],
+  refute: ['sonnet', 'high', 'Try to break review findings through one assigned lens.'],
   arbiter: ['opus', 'high', 'Decide an explicit accept–reject split on a single finding.']
 };
 const roles = JSON.parse(readFileSync(join(source, 'roles.json'), 'utf8'));
