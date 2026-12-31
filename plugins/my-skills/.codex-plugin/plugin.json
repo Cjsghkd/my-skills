@@ -1,6 +1,6 @@
 {
   "name": "my-skills",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Develop a feature with independent planning or make a bounded change from acceptance criteria. Review the code and check it on a device within the plan, or separately when needed.",
   "skills": "./skills/",
   "interface": {
