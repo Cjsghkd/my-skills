@@ -1,10 +1,10 @@
 import { mkdirSync, writeFileSync, renameSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { review, verificationScope } from './flow.mjs';
+import { pendingUi, review, stopsAtVerify, verificationScope } from './flow.mjs';
 
 const escape = x => String(x ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const label={pass:'통과',fail:'실패',unverified:'미확인',accept:'결함 채택',reject:'기각',unknown:'근거 부족',split:'반박 검증 대기','peer-check':'상대 검토 대기'};
+const label={pass:'통과',fail:'실패',unverified:'미확인','device-pending':'기기 확인 필요',accept:'결함 채택',reject:'기각',unknown:'근거 부족',split:'반박 검증 대기','peer-check':'상대 검토 대기'};
 function table(head,rows) {
   return '<div class="scroll"><table><thead><tr>'+head.map(h=>'<th>'+escape(h)+'</th>').join('')+'</tr></thead><tbody>'+
     rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -31,13 +31,14 @@ export function render(run,revision) {
   const {dir,meta,state:t,events}=run;
   const simple=meta.mode==='simple',skill=simple?'my-oc-simple':'my-oc-plan';
   const ui=verificationScope(run)?.ui??[];
+  const untilVerify=stopsAtVerify(meta), pending=untilVerify?pendingUi(run,revision):[];
   const stale=t.verify && t.verify.revision!==revision;
-  const outcome=stale?'코드 변경 · 재검증 필요':t.finish?'완료':'진행 중 · 검증 대기';
+  const outcome=stale?'코드 변경 · 재검증 필요':t.finish?(untilVerify?'구현·검증 완료'+(pending.length?' · 기기 확인 필요':''):'완료'):'진행 중 · 검증 대기';
   const checks=[...(t.verify?.checks??[]),...(t.device?.checks??[])];
   const results=(t.criteria?.items??[]).map(c=>{
     const items=checks.filter(x=>x.id===c.id);
-    const uiMissing=ui.includes(c.id) && !t.device?.checks.some(x=>x.id===c.id);
-    const result=items.some(i=>i.result==='fail')?'fail':stale||uiMissing||!items.length||items.some(i=>i.result==='unverified')?'unverified':'pass';
+    const uiMissing=!untilVerify && ui.includes(c.id) && !t.device?.checks.some(x=>x.id===c.id);
+    const result=items.some(i=>i.result==='fail')?'fail':!stale&&t.verify&&pending.includes(c.id)?'device-pending':stale||uiMissing||!items.length||items.some(i=>i.result==='unverified')?'unverified':'pass';
     return {c,result,items};
   }).sort((a,b)=>Number(a.result==='pass')-Number(b.result==='pass'));
   const evidence=x=>escape(x.evidence)+' '+attachment(dir,x.artifact);
@@ -51,8 +52,9 @@ export function render(run,revision) {
     '<h2>완료 기준</h2>'+table(['기준','기대 동작','상태','실행 근거'],results.map(({c,result,items})=>[escape(c.id),escape(c.expect),escape(label[result]),items.map(evidence).join('<br>')]))+
     (simple?'':'<h2>확정 설계와 검토</h2><p>'+escape(t.plan?.summary??'설계 대기')+'</p>'+reviewSection(t,'plan'))+
     '<h2>변경과 검증</h2><p>'+escape(t.implementation?.summary??'구현 대기')+' '+attachment(dir,t.implementation?.diff)+'</p><p>'+escape(t.verify?.summary??'검증 대기')+'</p>'+
+    (untilVerify?'<h2>따로 진행할 확인</h2><p>코드 리뷰는 my-oc-review, 기기 확인은 my-oc-qa에서 이 실행을 읽어 진행합니다.</p>':
     '<h2>독립 코드 리뷰</h2>'+reviewSection(t,'code')+
-    '<h2>기기 확인</h2><p>'+escape(t.device?.summary??(ui.length?'실행 대기':'대상 UI 검사 없음'))+'</p>'+
+    '<h2>기기 확인</h2><p>'+escape(t.device?.summary??(ui.length?'실행 대기':'대상 UI 검사 없음'))+'</p>')+
     '<h2>사용량</h2><p>경과 시간 '+Math.max(0,Math.round((Date.parse(end)-Date.parse(meta.started))/1000))+'초 · 기록된 세션 '+new Set(events.map(e=>e.data.session).filter(Boolean)).size+'개 · 수정 회차 '+Math.max(0,events.filter(e=>e.stage==='implementation').length-1)+'</p>'+
     (measured.length?table(['단계','실행 시간','입력','캐시 입력','출력'],usages):'<p>토큰 미측정</p>')+
     '<details><summary>단계별 실행 기록</summary>'+table(['단계','결과','세션','UTC'],summaries)+'</details></main></html>';

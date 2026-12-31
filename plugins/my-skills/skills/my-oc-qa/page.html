@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기기 확인</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--soft:#f3f4f6;--line:#d9dce1;--text:#1b1d21;--sub:#5c626d;--pass:#146c3a;--pass-bg:#e2f4e8;--fail:#b3261e;--fail-bg:#fde8e6;--checking:#0b57b0;--checking-bg:#e3eefc;--unverified:#7a4b00;--unverified-bg:#fdf0d5}
+@media(prefers-color-scheme:dark){:root{--bg:#17181b;--soft:#222428;--line:#383b42;--text:#eceef1;--sub:#a6acb7;--pass:#7fd8a0;--pass-bg:#173524;--fail:#ff9d94;--fail-bg:#45201d;--checking:#93c0ff;--checking-bg:#1a2f4d;--unverified:#f3c56b;--unverified-bg:#3d2f12}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+:focus-visible{outline:2px solid var(--checking);outline-offset:-2px}
+header{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;padding:14px 20px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}h2{font-size:18px;margin:6px 0 0}
+.sub{color:var(--sub);font-size:13px}
+main{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 60px)}
+nav{border-right:1px solid var(--line)}
+nav button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 16px}
+nav button[aria-current=true]{background:var(--soft);font-weight:600}
+summary{cursor:pointer;padding:10px 0;color:var(--sub)}nav summary{padding:10px 16px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:5px;padding:1px 8px;margin-right:6px;background:var(--soft);color:var(--sub)}
+.pass{background:var(--pass-bg);color:var(--pass)}.fail{background:var(--fail-bg);color:var(--fail)}.checking{background:var(--checking-bg);color:var(--checking)}.unverified{background:var(--unverified-bg);color:var(--unverified)}
+section{padding:18px 22px;min-width:0}
+dl{display:grid;grid-template-columns:70px minmax(0,1fr);gap:5px 12px;margin:14px 0}dt{color:var(--sub)}dd{margin:0;white-space:pre-wrap}
+#rounds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#rounds:empty{display:none}
+#rounds button[aria-pressed=true]{border-color:var(--text);font-weight:600}
+#steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px;margin:0 0 14px}
+figure{margin:0}figcaption{margin-top:5px;font-size:13px}
+figure img,.blank{display:block;width:100%;border:1px solid var(--line);border-radius:8px}
+.blank{aspect-ratio:9/16;display:grid;place-items:center;background:var(--soft);color:var(--sub);font-size:13px}
+.stopped img,.stopped .blank{border:3px solid var(--fail)}.stopped figcaption{color:var(--fail);font-weight:600}
+#more details{border-top:1px solid var(--line)}
+pre{white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:12px;font-size:12px;margin:0 0 12px}
+[hidden]{display:none!important}
+@media(max-width:720px){main{display:block}nav{border-right:0}}
+</style>
+<header>
+  <h1 id="title">기기 확인</h1>
+  <span id="counts" aria-live="polite"></span>
+  <span id="target" class="sub"></span>
+  <span id="updated" class="sub"></span>
+  <button id="follow" hidden>지금 확인 중인 항목 보기</button>
+</header>
+<main>
+  <nav aria-label="확인할 기준">
+    <div id="criteria"></div>
+    <details id="past" hidden><summary id="past-title"></summary><div id="checks"></div></details>
+  </nav>
+  <section>
+    <span id="state" class="tag"></span><span id="criterion" class="sub"></span>
+    <h2 id="expect">아직 확인한 내용이 없습니다</h2>
+    <dl id="facts"></dl>
+    <div id="rounds"></div>
+    <div id="steps"></div>
+    <div id="more">
+      <details id="notes" hidden><summary>AI가 조작한 이유</summary><pre id="notes-text"></pre></details>
+      <details id="log" hidden><summary>단계별 시간과 로그</summary><pre id="log-text"></pre></details>
+    </div>
+  </section>
+</main>
+<script>
+const names={waiting:'대기',checking:'확인 중',pass:'통과',fail:'실패',unverified:'미확인',dropped:'제외'};
+const parts={code:'코드',app:'앱'};
+const methods={replay:'저장된 경로 재생',learn:'새 경로 첫 확인',confirm:'새 경로 두 번째 확인',manual:'AI가 직접 조작'};
+const $=id=>document.getElementById(id);
+let data, pick={};
+
+function el(tag,props,...children) {
+  const node=Object.assign(document.createElement(tag),props);
+  node.append(...children.filter(child=>child!==undefined));
+  return node;
+}
+// Unchanged rows stay in place, which keeps scroll, focus and loaded captures.
+function sync(parent,items,make) {
+  items.forEach((item,i)=>{
+    const key=JSON.stringify(item), old=parent.children[i];
+    if(old?.key===key) return;
+    const node=make(item);
+    node.key=key;
+    if(!old) return parent.append(node);
+    const focused=old===document.activeElement;
+    old.replaceWith(node);
+    if(focused) node.focus();
+  });
+  while(parent.children.length>items.length) parent.lastChild.remove();
+}
+function text(id,value) {if($(id).textContent!==value) $(id).textContent=value;}
+// A verdict on earlier code is never counted or colored as a current one.
+const label=c=>(c.outdated ? '수정 전 ' : '')+names[c.state];
+const tag=c=>'tag '+(c.outdated ? '' : c.state);
+const progress=round=>round?.running ? ' '+round.steps.filter(step=>step.shot).length+'/'+round.steps.length : '';
+const time=value=>value ? new Date(value).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+const labels=[...Object.values(names),'수정 전 통과','수정 전 실패'];
+const count=check=>labels.map(name=>[name,check.criteria.filter(c=>label(c)===name).length]).filter(([,n])=>n).map(x=>x.join(' ')).join(' · ');
+// The criterion being checked, or the one checked last.
+function live(check) {
+  const latest=c=>c.rounds.at(-1)?.started??'';
+  return check.criteria.find(c=>c.state==='checking')??check.criteria.reduce((a,b)=>latest(b)>latest(a) ? b : a);
+}
+function capture(step) {
+  const image=el('img',{alt:step.label+' 뒤 화면',src:step.shot.split('/').map(encodeURIComponent).join('/')});
+  // A capture can be listed just before its file is complete.
+  let retries=5;
+  image.onerror=()=>{if(retries--) setTimeout(()=>{image.src=image.src.split('?')[0]+'?'+Date.now();},1000);};
+  return el('a',{href:image.src,target:'_blank'},image);
+}
+function render() {
+  if(!data?.checks.length) return;
+  const check=data.checks.find(c=>c.id===pick.check)??data.checks[0];
+  const current=check.criteria.find(c=>c.id===pick.criterion)??live(check);
+  const number=pick.round??current.rounds.length, round=current.rounds[number-1];
+  // An earlier round shows its own verdict, the latest one what it still says about the criterion.
+  const shown=number===current.rounds.length ? current : {state:round.result};
+  const target=live(data.checks[0]);
+  document.title=check.title+' · 기기 확인';
+  text('title',check.title);text('counts',count(check));
+  const newest=live(check).rounds.at(-1);
+  text('target',[newest?.app?.version??newest?.build??check.build,newest?.device??check.device].filter(Boolean).join(' · '));
+  text('updated','갱신 '+new Date(data.updated).toLocaleTimeString('ko-KR'));
+  $('follow').hidden=target.state!=='checking' || check===data.checks[0] && current===target;
+
+  sync($('criteria'),check.criteria.map(c=>({check:check.id,id:c.id,expect:c.expect,state:c.state,outdated:c.outdated,progress:progress(c.rounds.at(-1)),rounds:c.rounds.length,current:c===current})),row=>{
+    const node=el('button',{onclick(){pick={check:row.check,criterion:row.id};render();}},
+      el('span',{className:tag(row)},label(row)+row.progress),
+      row.rounds>1 ? el('span',{className:'sub'},row.rounds+'회차') : undefined,
+      el('div',{},row.id+' '+row.expect));
+    node.setAttribute('aria-current',row.current);
+    return node;
+  });
+  const others=data.checks.filter(c=>c!==check);
+  $('past').hidden=!others.length;
+  text('past-title','다른 확인 '+others.length+'건');
+  sync($('checks'),others.map(c=>({id:c.id,title:c.title,counts:count(c),updated:time(c.updated)})),row=>
+    el('button',{onclick(){pick={check:row.id};render();}},el('div',{},row.title),el('span',{className:'sub'},row.counts+' · '+row.updated)));
+
+  text('state',label(shown)+progress(round));$('state').className=tag(shown);
+  text('criterion',current.id);text('expect',current.expect);
+  const facts=[['당시 조건',round && round.expect!==current.expect && round.expect],
+    ['실제',round?.actual],['이유',round?.reason],['멈춘 곳',round?.stop && round.stop.step+'단계 · '+round.stop.label],['고칠 점',round?.fix],
+    ['캡처',round?.noCapture && '없음 · '+round.noCapture],['방법',methods[round?.method]],
+    ['앱',round?.app && round.app.version+' · '+round.app.installed+' 설치'],['빌드',round?.build],
+    ['비교',round?.unchanged.length && number-1+'회차와 같은 '+round.unchanged.map(part=>parts[part]).join('·')],
+    ['시각',time(round?.ended??round?.started)]].filter(([,value])=>value);
+  const note=current.state==='dropped' ? '확인 대상에서 뺐습니다' : !round ? '아직 확인하지 않았습니다' : shown.state==='waiting' ? '조건이 바뀌어 다시 확인해야 합니다'
+    : shown.outdated ? '이 결과 뒤에 코드가 바뀌었습니다. 지금 코드에서는 확인하지 않았습니다' : undefined;
+  if(note) facts.unshift(['상태',note]);
+  sync($('facts'),facts.flatMap(([name,value])=>[['dt',name],['dd',value]]),([tag,value])=>el(tag,{},value));
+  sync($('rounds'),current.rounds.length<2 ? [] : current.rounds.map((r,i)=>({n:i+1,state:r.result,on:i+1===number})).reverse(),row=>{
+    const node=el('button',{onclick(){pick={check:check.id,criterion:current.id,round:row.n};render();}},row.n+'회차 '+names[row.state]);
+    node.setAttribute('aria-pressed',row.on);
+    return node;
+  });
+  const steps=round?.steps??[], active=round?.running ? steps.findIndex(step=>!step.shot) : -1;
+  sync($('steps'),steps.map((step,i)=>({label:step.label,shot:step.shot,n:i+1,stopped:round.stop?.step===i+1,active:i===active,skipped:round.stop && i>=round.stop.step})),step=>
+    el('figure',{className:step.stopped ? 'stopped' : ''},
+      step.shot ? capture(step) : el('div',{className:'blank'},step.active ? '진행 중' : step.skipped ? '실행 안 됨' : '캡처 없음'),
+      el('figcaption',{},step.n+' '+step.label+(step.stopped ? ' (멈춤)' : ''))));
+
+  $('notes').hidden=!round?.notes;text('notes-text',round?.notes??'');
+  const times=steps.filter(step=>step.ms!==undefined).map(step=>step.label+' '+(step.ms/1000).toFixed(1)+'초');
+  $('log').hidden=!times.length && !round?.log;
+  text('log-text',[...times,...(round?.log ? ['',round.log] : [])].join('\n'));
+}
+$('follow').onclick=()=>{pick={};render();};
+function qaData(next) {
+  if(next.updated===data?.updated) return;
+  data=next;
+  render();
+}
+// A script tag also loads from file://, where fetch is blocked.
+function poll() {
+  const script=el('script',{src:'qa-data.js?'+Date.now()});
+  script.onload=script.onerror=()=>{script.remove();setTimeout(poll,1000);};
+  document.head.append(script);
+}
+poll();
+</script>
+</html>

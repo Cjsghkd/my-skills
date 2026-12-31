@@ -26,8 +26,9 @@ test('both marketplace entries resolve self-contained packages at the release ve
     const plugin = json(join(dir, manifest));
     assert.equal(plugin.name, entry.name);
     assert.equal(plugin.version, version);
-    assert.deepEqual(readdirSync(join(dir, 'skills')).sort(), ['my-oc-plan', 'my-oc-simple', 'my-pr']);
-    for (const skill of ['my-oc-plan', 'my-oc-simple']) {
+    const skills = ['my-oc-plan', 'my-oc-qa', 'my-oc-review', 'my-oc-simple', 'my-pr'];
+    assert.deepEqual(readdirSync(join(dir, 'skills')).sort(), skills);
+    for (const skill of skills) {
       const instructions = readFileSync(join(dir, 'skills', skill, 'SKILL.md'), 'utf8');
       assert.ok(instructions.split('\n').includes('name: ' + skill));
     }

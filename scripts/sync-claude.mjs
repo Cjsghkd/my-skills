@@ -23,8 +23,11 @@ for (const file of sharedFiles) {
   publish(join('skills/my-oc-plan', file), readFileSync(join(source, file)));
 }
 
-for (const file of ['SKILL.md', 'references/prepare.md', 'references/release.md']) {
-  const relative = join('skills/my-pr', file);
+for (const relative of [
+  'skills/my-oc-review/SKILL.md',
+  'skills/my-oc-qa/SKILL.md', 'skills/my-oc-qa/page.html', 'skills/my-oc-qa/references/device.md', 'skills/my-oc-qa/scripts/android.mjs', 'skills/my-oc-qa/scripts/qa.mjs',
+  'skills/my-pr/SKILL.md', 'skills/my-pr/references/prepare.md', 'skills/my-pr/references/release.md'
+]) {
   publish(relative, readFileSync(join(root, 'plugins/my-skills', relative)));
 }
 

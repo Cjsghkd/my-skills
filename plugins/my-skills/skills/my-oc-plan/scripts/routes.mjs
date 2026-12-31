@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { adbDriver, execute, validateRoute } from './android.mjs';
+import { agentDriver, execute, prepare, readRoute } from './android.mjs';
 import { snapshot } from './flow.mjs';
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -21,7 +21,7 @@ function routePath(root, screen, id) {
       throw Error('Expected a project-local route directory: ' + dir);
     }
   }
-  return join(dir, id + '.android.json');
+  return join(dir, id + '.ad');
 }
 
 function previousDigest(target) {
@@ -36,16 +36,15 @@ function checkRevision(root, expected) {
 }
 
 export async function learn(root, screen, route, evidence, serial, driver) {
-  validateRoute(route);
   const target = routePath(root, screen, route.id);
   const previous = previousDigest(target);
   const revision = snapshot(root);
-  const bytes = JSON.stringify(route, null, 2) + '\n';
+  const bytes = prepare(route.text);
   const result = await execute(route, driver, evidence, 'learn');
   if (result.status === 'pass') {
     checkRevision(root, revision);
-    fs.writeFileSync(join(result.dir, 'candidate.json'), bytes, {flag: 'wx'});
-    const receipt = {screen, serial, revision, previous, digest: digest(bytes)};
+    fs.writeFileSync(join(result.dir, 'candidate.ad'), bytes, {flag: 'wx'});
+    const receipt = {screen, id: route.id, serial, revision, previous, digest: digest(bytes)};
     fs.writeFileSync(join(result.dir, 'learn.json'), JSON.stringify(receipt), {flag: 'wx'});
   }
   return result;
@@ -75,11 +74,11 @@ function publish(root, target, bytes, previous) {
 export async function confirm(root, firstRun, evidence, serial, driver) {
   const first = readJson(join(firstRun, 'result.json'));
   const receipt = readJson(join(firstRun, 'learn.json'));
-  const bytes = fs.readFileSync(join(firstRun, 'candidate.json'));
+  const bytes = fs.readFileSync(join(firstRun, 'candidate.ad'));
   if (first.mode !== 'learn' || first.status !== 'pass' || receipt.serial !== serial || receipt.digest !== digest(bytes)) {
     throw Error('Confirm the unchanged candidate from a successful learn on the same device.');
   }
-  const route = JSON.parse(bytes);
+  const route = {id: receipt.id, text: bytes.toString()};
   const target = routePath(root, receipt.screen, route.id);
   checkRevision(root, receipt.revision);
   const result = await execute(route, driver, evidence, 'confirm');
@@ -98,12 +97,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     let result;
     if (mode === 'learn' && args.length === 3) {
       const [screen, draft, evidence] = args;
-      result = await learn(root, screen, readJson(draft), resolve(evidence), serial, adbDriver(serial));
+      result = await learn(root, screen, readRoute(draft), resolve(evidence), serial, agentDriver(serial));
     } else if (mode === 'confirm' && args.length === 2) {
       const [firstRun, evidence] = args;
-      result = await confirm(root, firstRun, resolve(evidence), serial, adbDriver(serial));
+      result = await confirm(root, firstRun, resolve(evidence), serial, agentDriver(serial));
     } else {
-      throw Error('routes.mjs learn SERIAL SCREEN DRAFT.json EVIDENCE_DIR | confirm SERIAL FIRST_RUN_DIR EVIDENCE_DIR');
+      throw Error('routes.mjs learn SERIAL SCREEN DRAFT.ad EVIDENCE_DIR | confirm SERIAL FIRST_RUN_DIR EVIDENCE_DIR');
     }
     console.log(JSON.stringify(result, null, 2));
     if (result.status !== 'pass') process.exitCode = 1;

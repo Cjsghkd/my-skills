@@ -36,8 +36,10 @@ export function example(root=mkdtempSync(join(tmpdir(),'my-skills-demo-')), stop
     checks:[{id:'C1',result:output==='Hello, Mina!\n'?'pass':'fail',evidence:'표준 출력 '+JSON.stringify(output)}]
   });
   if (stopAt!=='verify') {
-    add('code-a','인자 Mina가 CLI 진입점에서 인사말에 전달된다.',{basedOn,session:'fixture-code-a',votes:[]});
-    add('code-b','출력 단언이 마지막 느낌표와 한 번의 줄바꿈까지 검사한다.',{basedOn,session:'fixture-code-b',votes:[]});
+    if (mode==='plan') {
+      add('code-a','인자 Mina가 CLI 진입점에서 인사말에 전달된다.',{basedOn,session:'fixture-code-a',votes:[]});
+      add('code-b','출력 단언이 마지막 느낌표와 한 번의 줄바꿈까지 검사한다.',{basedOn,session:'fixture-code-b',votes:[]});
+    }
     add('finish','C1의 기대 문구와 실제 표준 출력이 일치했다.',{basedOn});
   }
   return status(root,'greeting');
