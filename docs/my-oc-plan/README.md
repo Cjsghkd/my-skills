@@ -16,31 +16,9 @@ flowchart TD
     F -->|Pass| G[Local report]
 ```
 
-## Install
-
-Both clients need Git and Node.js 20+. Android checks also use adb and an authorized device or emulator.
-
-### Codex
-
-Use a Codex client with subagent support.
-
-```sh
-codex plugin marketplace add Cjsghkd/my-skills
-codex plugin add my-skills@my-skills
-```
-
-Open a new Codex chat in the project you want to change. If your client requires project roles, ask it to “Set up the my-oc-plan roles in this repository,” then start a new chat.
-
-### Claude Code
-
-```sh
-claude plugin marketplace add Cjsghkd/my-skills
-claude plugin install my-skills@my-skills
-```
-
-Open a new Claude Code session in your target project and invoke `/my-skills:my-oc-plan`. The plugin includes all ten agents.
-
 ## Try it
+
+[Install the plugin](../../README.md#install), then invoke the skill in your target project. Checking Android UI also needs the [device setup](../my-oc-qa/README.md#setup).
 
 **Codex**
 
@@ -78,17 +56,14 @@ Plan and code reviews use the same rule. When one reviewer raises an issue, the 
 | Independent code review (2 sessions) | `gpt-6.2-sol / medium` | `sonnet / high` |
 | Record or replay device checks for UI changes | `gpt-6.1-terra / low` | `haiku / low` |
 | Assess screenshots when a visual check is needed | `gpt-6.2-sol / medium` | `sonnet / medium` |
+| Refute findings in a standalone [my-oc-review](../my-oc-review/README.md) (2 or more sessions) | `gpt-6.2-sol / medium` | `sonnet / high` |
 | Resolve an explicit accept–reject split | `gpt-6.2-sol / high` | `opus / high` |
 
 [Codex roles](../../plugins/my-skills/skills/my-oc-plan/roles.json) · [Claude Code agents](../../plugins/my-skills-claude/agents)
 
-## Recording and replaying an Android check
+## Device checks
 
-A route verified in Codex can be replayed in Claude Code and vice versa. A route pairs a **user action with its expected outcome**. Restoring and deleting a draft are separate checks even though they use the same screen. Each task looks up just the affected actions, so the project builds its collection as features are changed.
-
-- **Existing route.** If the starting conditions and final assertion match, replay it once on the current build. For draft restoration, reopen the app and check that it displays the saved text.
-- **New route.** Run the candidate steps once with `learn`. Restore the test data and screen to the documented starting state, then run the identical candidate with `confirm` on the same device and revision. After both passes, the route is saved to `docs/flows/<screen>/<action>.android.json`.
-- **Failed replay.** Keep the original route and evidence from the first failure. Restore the device or account state for an environment problem. For a product defect, fix the app and replay the original route. When an intentional UI change calls for different steps, verify the replacement twice before saving it. Inspect a capture for issues such as clipping or overlapping text.
+Affected screens are checked on a device with the same build. Each task looks up just the actions it affects, and a route that passes twice is saved in the project for later tasks to replay. [How routes are saved and replayed](../my-oc-qa/README.md#saving-routes-you-repeat)
 
 ## Results
 

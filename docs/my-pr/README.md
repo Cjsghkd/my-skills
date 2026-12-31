@@ -4,27 +4,9 @@
 
 Prepare a pull request from the current Git branch. The skill proposes commits for local edits, drafts a title and body using the repository’s conventions, and can publish the approved PR.
 
-## Install
-
-The skill uses Git. To publish a PR, use an authenticated tool for your Git provider, such as GitHub CLI for GitHub.
-
-### Codex
-
-```sh
-codex plugin marketplace add Cjsghkd/my-skills
-codex plugin add my-skills@my-skills
-```
-
-### Claude Code
-
-```sh
-claude plugin marketplace add Cjsghkd/my-skills
-claude plugin install my-skills@my-skills
-```
-
 ## Use
 
-Open a chat in the target repository and run one of these commands from your working branch.
+[Install the plugin](../../README.md#install), open a chat in the target repository and run one of these commands from your working branch. To publish a PR, use an authenticated tool for your Git provider, such as GitHub CLI for GitHub.
 
 | Client | Command |
 | --- | --- |

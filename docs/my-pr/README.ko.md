@@ -4,27 +4,9 @@
 
 현재 Git 브랜치에서 PR을 준비합니다. 로컬 변경의 커밋안을 제안하고, 저장소의 규칙에 맞춰 제목과 본문을 작성한 뒤 승인된 PR을 게시할 수 있습니다.
 
-## 설치
-
-Git이 필요합니다. PR을 게시할 때는 프로젝트의 Git 제공자에 인증된 도구를 사용합니다. GitHub에서는 GitHub CLI를 사용할 수 있습니다.
-
-### Codex
-
-```sh
-codex plugin marketplace add Cjsghkd/my-skills
-codex plugin add my-skills@my-skills
-```
-
-### Claude Code
-
-```sh
-claude plugin marketplace add Cjsghkd/my-skills
-claude plugin install my-skills@my-skills
-```
-
 ## 사용 방법
 
-대상 저장소에서 대화를 열고 작업 브랜치에서 호출합니다.
+[설치](../../README.ko.md#설치)한 뒤 대상 저장소에서 대화를 열고 작업 브랜치에서 호출합니다. PR을 게시할 때는 프로젝트의 Git 제공자에 인증된 도구를 사용합니다. GitHub에서는 GitHub CLI를 사용할 수 있습니다.
 
 | 클라이언트 | 호출 |
 | --- | --- |

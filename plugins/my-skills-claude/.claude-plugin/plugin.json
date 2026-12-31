@@ -1,7 +1,7 @@
 {
   "name": "my-skills",
   "version": "0.5.1",
-  "description": "Develop a feature with independent planning or make a bounded change from acceptance criteria. Both workflows verify the implementation and review the code.",
+  "description": "Develop a feature with independent planning or make a bounded change from acceptance criteria. Review the code and check it on a device within the plan, or separately when needed.",
   "author": { "name": "Cjsghkd" },
   "homepage": "https://github.com/Cjsghkd/my-skills",
   "repository": "https://github.com/Cjsghkd/my-skills",
